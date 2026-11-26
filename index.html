@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1546b8">
+<title>Examen Module B FFTDA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: examen officiel, calme et net, comme une feuille d'épreuve fédérale.
+   IDEA: le tableau d'affichage de combat (chung bleu / hong rouge) + la ceinture noire à barrettes de dan.
+   PICTURE: la ceinture noire en bandeau, puis l'épreuve elle-même ; corrigé vert / rouge.
+   COLOUR and TYPE: blanc dobok, encre, bleu chung #1546b8, rouge hong pour l'alerte ; Archivo 800 + Archivo.
+   LAYOUT: une colonne de 720px max, barre de progression et chrono collants, bouton Valider en bas. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0f1115);--card:light-dark(#fff,#181b21);--ink:light-dark(#121419,#eceef2);--mute:light-dark(#5b6170,#9aa1b0);--line:light-dark(#e3e5ea,#2a2f38);--blue:light-dark(#1546b8,#5b8cff);--blueS:light-dark(#e9effc,#1a2540);--red:light-dark(#c8102e,#ff5a6e);--redS:light-dark(#fdecee,#3a1a20);--green:light-dark(#137a3e,#3ccf7a);--greenS:light-dark(#e7f6ed,#14321f);--gold:#d9a521}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:600;font-size:17px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.opt:focus-within,.seg:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+/* accueil */
+.hero{background:var(--blue);color:#fff;padding:36px 0 0}
+.hero h1{font-size:clamp(32px,7vw,48px)}
+.hero p{margin:10px 0 0;opacity:.9;max-width:34em}
+.belt{display:block;width:100%;height:96px;margin-top:28px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:28px 0}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.rule b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.rule span{color:var(--mute);font-size:14px}
+.steps{margin:0 0 24px;padding-left:20px}.steps li{margin:6px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 28px}
+summary{cursor:pointer;font-weight:600}
+.themes{columns:2 220px;margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+.themes li{break-inside:avoid;padding:3px 0;color:var(--mute)}.themes li b{color:var(--ink);font-weight:500}
+.starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 24px}
+.verdict{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:10px;font-weight:800}
+.verdict.ok{background:var(--greenS);color:var(--green)}.verdict.ko{background:var(--redS);color:var(--red)}
+.resume{background:var(--blueS);border-radius:14px;padding:14px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+/* épreuve */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+.count{font-weight:600;white-space:nowrap}
+.prog{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.clock{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;padding:6px 12px;border-radius:10px;background:var(--blueS);color:var(--blue);white-space:nowrap}
+.clock.warn{background:var(--redS);color:var(--red)}
+.qzone{padding-top:28px;padding-bottom:120px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--blueS);color:var(--blue);margin-right:6px}
+.chip.arb{background:var(--redS);color:var(--red)}
+.qtheme{color:var(--mute);font-size:14px}
+.qtext{font-size:clamp(20px,4.4vw,26px);font-weight:600;line-height:1.3;margin:14px 0 22px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;min-height:56px}
+.opt input{position:absolute;opacity:0}
+.opt .l{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px}
+.opt.sel{border-color:var(--blue);background:var(--blueS)}
+.hint{color:var(--mute);font-size:14px;margin:-10px 0 14px}
+.nb{margin:-6px 0 8px;font-size:13px;color:var(--mute)}
+.opt .l{border-radius:8px}
+.opt.sel .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.foot{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:24px 0 max(16px,env(safe-area-inset-bottom))}
+.foot .wrap{display:flex;justify-content:flex-end;gap:10px}
+.foot .btn{min-width:220px}
+@media(max-width:600px){.rule{padding:12px}.rule b{font-size:22px}.rule span{font-size:13px}.foot .btn{width:100%}.count{font-size:14px}.clock{font-size:17px}}
+/* résultats */
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;padding:32px 0 8px}
+.ring{width:150px;height:150px}
+.score h2{font-size:clamp(30px,6vw,44px)}
+.score p{margin:6px 0 0;color:var(--mute)}
+.split{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.timeout{background:var(--redS);color:var(--red);border-radius:12px;padding:10px 14px;font-weight:600;margin-top:16px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 16px}
+.seg{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;font-weight:500}
+.seg.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rq{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 14px}
+.rq h3{font-size:17px;font-weight:600;line-height:1.35;margin:10px 0 12px}
+.rq .head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.mark{margin-left:auto;font-weight:800;font-size:14px}
+.mark.ok{color:var(--green)}.mark.ko{color:var(--red)}
+.ro{display:flex;gap:10px;padding:9px 12px;border-radius:10px;margin:4px 0;border:1.5px solid transparent;font-size:15px}
+.ro .l{flex:none;font-weight:800;width:18px}
+.ro.good{background:var(--greenS);border-color:var(--green);color:var(--ink)}
+.ro.good .l{color:var(--green)}
+.ro.bad{background:var(--redS);border-color:var(--red)}
+.ro.bad .l{color:var(--red)}
+.ro.dim{color:var(--mute)}
+.ro>span:nth-child(2){flex:1}
+.ro small{flex:none;max-width:35%;text-align:right;font-weight:600;padding-left:8px;line-height:1.3}
+.ro.good small{color:var(--green)}.ro.bad small{color:var(--red)}
+.exp{margin-top:10px;padding:10px 12px;border-left:3px solid var(--blue);background:var(--blueS);border-radius:0 10px 10px 0;font-size:14px}
+.exp b{font-weight:600}
+@media(max-width:520px){.score{grid-template-columns:1fr;justify-items:start}.ring{width:120px;height:120px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ACCUEIL -->
+<section id="home">
+  <div class="hero">
+    <div class="wrap">
+      <h1>Examen Module B<br>1er &amp; 2e Dan</h1>
+      <p>Entraînement au QCM des connaissances d'après les annales officielles CSDGE : arbitrage, FFTDA, vie associative et historique du taekwondo.</p>
+    </div>
+    <svg class="belt" viewBox="0 0 800 96" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="0" y="22" width="800" height="52" fill="#121419"/>
+      <rect x="0" y="22" width="800" height="6" fill="#2a2e36"/>
+      <rect x="0" y="68" width="800" height="6" fill="#000"/>
+      <g fill="#000" opacity=".35"><rect x="0" y="46" width="800" height="1.5"/></g>
+      <rect x="610" y="22" width="16" height="52" fill="var(--gold)"/>
+      <rect x="640" y="22" width="16" height="52" fill="var(--gold)"/>
+      <rect x="610" y="22" width="16" height="6" fill="#f3c74e"/><rect x="640" y="22" width="16" height="6" fill="#f3c74e"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div id="resumeBox" class="resume hidden" style="margin-top:24px">
+      <span>Un test est en cours.</span>
+      <button class="btn" id="resumeBtn">Reprendre</button>
+    </div>
+    <div class="rules">
+      <div class="rule"><b>30</b><span>questions : 15 arbitrage, 15 théorie</span></div>
+      <div class="rule"><b>15 min</b><span>chrono, fin automatique</span></div>
+      <div class="rule"><b>7,5/15</b><span>minimum dans chaque partie</span></div>
+    </div>
+    <ol class="steps">
+      <li><b>Arbitrage</b> (commun) : filière d'arbitrage, règles d'arbitrage et de compétition, combat et poumsé.<br><b>Théorie 1er Dan</b> : la FFTDA et la vie associative. <b>Théorie 2e Dan</b> : l'historique du taekwondo et la vie associative.</li>
+      <li>Les questions sont tirées au hasard dans les <b>annales officielles CSDGE 2022-2024</b> du grade. <b>QCM</b> : une ou plusieurs bonnes réponses par question ; la question n'est juste que si toutes les bonnes réponses, et elles seules, sont cochées.</li>
+      <li>Cochez vos réponses puis <b>validez</b> pour passer à la suivante ; aucun retour en arrière.</li>
+      <li>Le module B est validé avec au moins 7,5/15 en arbitrage <b>et</b> 7,5/15 en théorie. Le corrigé s'affiche à la fin : bonne réponse en <b style="color:var(--green)">vert</b>, mauvaise en <b style="color:var(--red)">rouge</b>, avec une explication courte.</li>
+    </ol>
+    <div class="starts"><button class="btn" data-grade="1">Examen 1er Dan</button><button class="btn" data-grade="2">Examen 2e Dan</button></div>
+    <details>
+      <summary>Les questions par partie</summary>
+      <ul class="themes" id="themeList"></ul>
+    </details>
+  </div>
+</section>
+
+<!-- EPREUVE -->
+<section id="quiz" class="hidden">
+  <div class="bar"><div class="wrap">
+    <span class="count" id="count">1 / 32</span>
+    <div class="prog"><i id="progFill"></i></div>
+    <span class="clock" id="clock" aria-live="off">30:00</span>
+  </div></div>
+  <div class="wrap qzone">
+    <div><span class="chip" id="qCat"></span><span class="qtheme" id="qTheme"></span></div>
+    <p class="qtext" id="qText"></p>
+    <p class="hint">Une ou plusieurs bonnes réponses : cochez toutes celles qui sont justes.</p>
+    <div class="opts" id="opts" role="group"></div>
+  </div>
+  <div class="foot"><div class="wrap">
+    <button class="btn" id="validBtn" disabled>Valider et continuer</button>
+  </div></div>
+</section>
+
+<!-- RESULTATS -->
+<section id="res" class="hidden">
+  <div class="wrap">
+    <div class="score">
+      <svg class="ring" viewBox="0 0 120 120" id="ring"></svg>
+      <div>
+        <h2 id="resTitle"></h2>
+        <p id="resSub"></p>
+        <div id="verdict"></div>
+        <div class="split" id="split"></div>
+      </div>
+    </div>
+    <div id="timeoutMsg" class="timeout hidden">Temps écoulé : les questions sans réponse sont comptées fausses.</div>
+    <div class="tools">
+      <button class="seg on" data-f="all">Toutes</button>
+      <button class="seg" data-f="ko">Erreurs</button>
+      <button class="seg" data-f="ok">Réussies</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="againBtn">Nouveau test</button>
+    </div>
+    <div id="corr"></div>
+    <p style="color:var(--mute);font-size:13px;margin:24px 0 40px">Questions issues des annales CSDGE 2022-2024 (1er et 2e Dan), mises en QCM ; réponses établies d'après les textes FFTDA et le règlement d'arbitrage. Vérifiez toujours les textes officiels en vigueur.</p>
+  </div>
+</section>
+
+<script>window.BANK_DATA=[{"t":"La FFTDA","g":"fftda","q":[["Qui compose au minimum le Bureau Directeur de la FFTDA ?",["Le Président de la Fédération, un Secrétaire Général et un Trésorier","Le Président, le DTN et le Président de la CSDGE","Les présidents des ligues régionales","Les 30 membres du Comité Directeur"],[0],"Statuts FFTDA, art. 20 (bureau directeur)","Le Comité Directeur désigne en son sein un Bureau Directeur comprenant au minimum le Président, un Secrétaire Général et un Trésorier.","1D-1"],["Quelle est la durée de validité maximale du passeport sportif fédéral ?",["8 ans à compter de sa date de délivrance","1 saison sportive","4 ans (une olympiade)","Il est valable à vie"],[0],"FFTDA – Passeport sportif","Le passeport sportif FFTDA est valable 8 ans ; la licence, elle, est annuelle.","1D-2"],["Quelles disciplines associées font partie de la FFTDA ?",["Hapkido","Tang Soo Do","Soo Bahk Do","Karaté"],[0,1,2],"Contrat de délégation FFTDA 2025-2029","La FFTDA organise le taekwondo et des arts martiaux coréens associés : hapkido, tang soo do, soo bahk do, taekwonkido.","1D-3"],["Quel grade minimal est requis pour être candidat au Comité Directeur d'une Ligue ?",["1er Dan délivré par la CSDGE de la FFTDA","1er Keup (ceinture rouge-noire)","2e Dan","3e Dan"],[0],"Règlement des Ligues et CDT","Le 1er Dan CSDGE est exigé pour être éligible au Comité Directeur d'une Ligue ou d'un CDT (dérogation possible).","1D-4"],["Quel organisme délivre les ceintures noires (dan) de taekwondo en France ?",["La Commission Spécialisée des Dan et Grades Équivalents (CSDGE) de la FFTDA","Le Kukkiwon directement","Le Ministère des Sports","Chaque ligue régionale"],[0],"Règlement CSDGE","En France, seule la CSDGE de la fédération délégataire est habilitée à délivrer les dan.","1D-5"],["Quelle est la durée du mandat d'un Comité Directeur de Ligue ?",["4 ans","2 ans","3 ans","6 ans"],[0],"Statuts types des Ligues et CDT, art. 6","Les membres du Comité Directeur d'une Ligue sont élus pour 4 ans (une olympiade), rééligibles.","1D-6"],["Quelle est la période de validité de la licence fédérale ?",["Du 1er septembre au 31 août (une saison sportive)","Du 1er janvier au 31 décembre","12 mois à partir de la date de prise","Du 1er octobre au 30 juin"],[0],"FFTDA – La licence","La licence FFTDA est délivrée pour une saison sportive, du 1er septembre au 31 août.","1D-7"],["Quelles commissions sont inscrites dans les statuts de la FFTDA ?",["La Commission Spécialisée des Dan et Grades Équivalents (CSDGE)","La commission médicale","La commission des juges et arbitres","La commission nationale de karaté"],[0,1,2],"Statuts FFTDA, art. 2","Les statuts prévoient notamment la CSDGE, la commission médicale, la commission des juges et arbitres et la commission de surveillance des opérations électorales.","1D-8"],["Quels prérequis faut-il remplir pour être candidat à la fonction de délégué des clubs ?",["Être licencié à la FFTDA","Être titulaire d'un passeport sportif","Être au minimum 3e Dan","Être enseignant diplômé d'État"],[0,1],"Statuts FFTDA, art. 9 et 12","Les statuts exigent le passeport sportif pour être candidat aux élections des délégués de clubs ; la licence est la condition de participation à la vie fédérale.","1D-9"],["De quelles structures proviennent les principales subventions perçues par la FFTDA ?",["L'État (Ministère des Sports, Agence nationale du sport)","Les collectivités territoriales","La World Taekwondo","Le Kukkiwon"],[0,1],"Statuts FFTDA, art. 28 (ressources)","Les ressources de la fédération comprennent les subventions de l'État (Ministère / ANS), des collectivités territoriales et des établissements publics.","1D-10"],["En quelle année la FFTDA a-t-elle été créée ?",["1995","1969","1984","2000"],[0],"fftda.fr – Historique fédéral","Le 1er septembre 1995, le Comité National du Taekwondo (CNT) devient la FFTDA.","1D-11"],["Comment est composée l'Assemblée Générale de la FFTDA ?",["Des représentants des clubs affiliés : les délégués élus par les clubs","Des seuls membres du Comité Directeur","De tous les licenciés majeurs","Des enseignants diplômés d'État"],[0],"Statuts FFTDA, art. 10-11","L'AG se compose des groupements affiliés, représentés par des délégués des clubs élus par département ; chaque club dispose d'un nombre de voix selon ses licences.","1D-12"]]},{"t":"Vie associative","g":"va","q":[["À quelle loi est associée la création d'une association sportive (un club) ?",["La loi du 1er juillet 1901","La loi du 9 décembre 1905","La loi du 16 juillet 1984","La loi du 24 août 2021"],[0],"FFTDA – Créer un club","Un club de taekwondo s'organise sous la forme d'une association régie par la loi du 1er juillet 1901.","1D-13"],["Auprès de quel organisme un club dépose-t-il sa demande d'affiliation pour prendre part aux actions de la FFTDA ?",["Auprès de la FFTDA (via la plateforme e-Licence)","Auprès de la préfecture","Auprès du Comité Olympique (CNOSF)","Auprès de la mairie"],[0],"FFTDA – Affilier son club","L'association est d'abord déclarée en préfecture, puis elle s'affilie à la FFTDA, aujourd'hui via e-Licence.","1D-14"],["Qui est le représentant légal d'un club ?",["Le Président de l'association","L'enseignant principal","Le trésorier","Le président de la ligue"],[0],"Statuts types d'association ; FFTDA – Affilier son club","Le Président représente l'association dans tous les actes de la vie civile ; il est aussi gestionnaire principal de l'espace e-Licence.","1D-15"],["Quels publics sont concernés par l'obligation de certificat médical pour pratiquer le taekwondo en club ?",["Les pratiquants loisir","Les compétiteurs combat","Les pratiquants poomsae","Les parents qui accompagnent les enfants"],[0,1,2],"FFTDA – Le certificat médical","Le certificat d'absence de contre-indication concerne toute personne, quel que soit son type de pratique, et précise loisir ou compétition.","1D-16"],["Quel diplôme minimal permet d'enseigner en autonomie (bénévolement) dans un club affilié ?",["Le D.I.F. (Diplôme d'Instructeur Fédéral)","Le D.A.C. (Diplôme d'Assistant Club)","Le 1er Dan seul","L'habilitation coach"],[0],"FFTDA – Filière de formation","Le D.A.C. est un diplôme d'assistant ; le D.I.F. permet d'enseigner bénévolement et de délivrer des keups. Contre rémunération, il faut le CQP MAM ou un diplôme d'État.","1D-17"],["Quels éléments sont obligatoires pour qu'une association sportive (club) fonctionne légalement ?",["Des statuts votés en assemblée générale constitutive","Une déclaration en préfecture","Un agrément du Ministère des Sports dès la création","Au moins 50 adhérents"],[0,1],"FFTDA – Créer un club","L'AG constitutive vote les statuts, puis l'association est déclarée en préfecture (publication au JO). L'agrément vient plus tard.","1D-18"],["Concernant la prise de licence, quelles propositions s'appliquent à l'enseignant d'une association affiliée ?",["Il doit être licencié à la FFTDA","Il ne peut être licencié que dans un seul club","Il est dispensé de licence s'il est salarié","Il doit prendre une licence dans chaque club où il enseigne"],[0,1],"FFTDA – Affilier son club (art. 7 et 22c RI)","La licence est obligatoire pour les enseignants ; un enseignant peut entraîner dans plusieurs clubs mais n'est licencié que dans un seul.","1D-19"],["Concernant la prise de licence, quelles propositions s'appliquent au Président d'une association affiliée ?",["Il doit être licencié à la FFTDA","Il ne peut être licencié que dans un seul club","Il est dispensé de licence s'il ne pratique pas","Une licence d'une autre fédération suffit"],[0,1],"Statuts FFTDA, art. 3 ; FFTDA – Affilier son club","L'obligation de licence (art. 3 des statuts) concerne les pratiquants, les dirigeants et les enseignants.","1D-20"],["Quelles obligations s'appliquent à un club affilié à la FFTDA ?",["Faire prendre une licence fédérale à tous ses membres","Proposer un passeport sportif à chacun de ses membres","Organiser une compétition chaque saison","Employer un enseignant salarié"],[0,1],"Statuts FFTDA, art. 3 ; RI art. 8","L'article 3 des statuts oblige les clubs affiliés à licencier tous leurs membres ; ils doivent aussi proposer le passeport sportif.","1D-21"],["Quels points est-il vivement conseillé d'inscrire dans les statuts d'une association loi 1901 ?",["L'objet de l'association","Le siège social","Le fonctionnement des organes (AG, bureau)","Le palmarès sportif des adhérents"],[0,1,2],"Loi 1901 ; FFTDA – Créer un club","Les statuts fixent l'identité et le fonctionnement de l'association : objet, siège, durée, membres, organes dirigeants, AG.","1D-22"],["Qui représente les clubs lors de l'Assemblée Générale ordinaire de la FFTDA ?",["Les délégués des clubs, élus par les clubs","Les enseignants de chaque club","Les présidents de ligue uniquement","Tous les licenciés majeurs"],[0],"Statuts FFTDA ; FFTDA – Processus électoral","Les clubs sont représentés à l'AG fédérale par des délégués élus ; ce sont les clubs et les délégués qui votent.","1D-23"],["Concernant la prise de licence, quelles propositions s'appliquent au Bureau Directeur d'une association affiliée ?",["Tous ses membres doivent être licenciés à la FFTDA","Un enseignant ne peut pas en faire partie","Seul le président doit être licencié","Ses membres sont dispensés de licence s'ils ne pratiquent pas"],[0,1],"FFTDA – Affilier son club","Tous les dirigeants doivent être licenciés. Un enseignant ne peut pas faire partie du bureau directeur du club.","1D-24"]]},{"t":"Arbitrage et compétitions","g":"arb","q":[["Combien y a-t-il de catégories d'âge individuelles en Championnat de Ligue Poomsae ?",["8","4","6","10"],[0],"Réglementation des compétitions Poomsae FFTDA","Cadets, Juniors, U30, U40, U50, U60, U65 et O65 : 8 catégories individuelles.","1D-25"],["Quel critère définit les quotas de qualifiés aux Championnats de France combat ?",["Le nombre de licenciés de la ligue","Le classement de la ligue l'année précédente","Le nombre de clubs de la ligue","Le nombre d'arbitres de la ligue"],[0],"Réglementation des compétitions, 2.5 Quota de qualification","Le quota va de 1 qualifié par catégorie (ligue de moins de 1 000 licenciés) à 8 (plus de 10 000).","1D-26"],["Quels points correspondent à des coups valides en combat (Cadets, Juniors, Seniors) ?",["Coup de poing au plastron : 1 point","Coup de pied au plastron : 2 points","Coup de pied à la tête : 3 points","Coup de poing à la tête : 2 points"],[0,1,2],"Règlement d'arbitrage combat, art. 12","Barème : poing au plastron 1 ; pied au plastron 2 ; pied à la tête 3 ; pied retourné au plastron 4 ; retourné à la tête 5.","1D-27"],["Quelles formes d'aires de compétition sont utilisées officiellement en kyorugi et/ou en poomsae ?",["Octogonale","Carrée","Ronde","Triangulaire"],[0,1],"Règlement d'arbitrage combat, art. 3 ; règlement poomsae, art. 3","L'aire de combat peut être octogonale (~8 m) ou carrée (8 x 8 m) ; l'aire de poomsae est carrée.","1D-28"],["Selon quels critères les points sont-ils attribués en poomsae ?",["La précision (exactitude technique)","La présentation (performance)","Le grade du compétiteur","Le nombre de coups de pied sautés"],[0,1],"Règlement poomsae, art. 15","La note sur 10 combine la précision (exactitude des techniques, équilibre) et la présentation (vitesse, puissance, rythme, expression de l'énergie).","1D-29"],["Quelles zones de marquage sont permises en compétition Juniors et Seniors ?",["Le plastron (tronc)","La tête","Les cuisses","Les bras"],[0,1],"Règlement d'arbitrage combat, art. 12","En juniors et seniors, on marque au plastron (poing ou pied) et à la tête (pied uniquement). En minimes, plastron uniquement.","1D-30"],["Combien de fois un compétiteur Seniors peut-il se peser lors de la pesée officielle ?",["2 fois (une seconde pesée est accordée dans le délai imparti)","1 seule fois","3 fois","Autant de fois que nécessaire pendant la pesée"],[0],"Règlement d'arbitrage combat, art. 9","Une pesée générale, plus une seconde accordée dans le temps imparti en cas d'échec. La pesée aléatoire n'a lieu qu'une fois.","1D-31"],["Quels éléments composent la tenue réglementaire du coach en compétition nationale officielle ?",["Un survêtement (haut et bas longs)","Des chaussures de sport","Un costume avec cravate","Un dobok avec sa ceinture"],[0,1],"Réglementation des compétitions, 2.6","Le coach officie en survêtement complet et chaussures de sport, avec son passeport sportif ; costume-cravate est la tenue des arbitres.","1D-32"],["Quelle règle détermine l'âge de référence d'un licencié pour toute la saison sportive ?",["L'âge au 31 décembre de l'année civile qui suit le début de saison","L'âge au 1er septembre de la saison","L'âge le jour de la compétition","L'âge au 1er janvier de l'année en cours"],[0],"Réglementation des compétitions","Pour toute la saison, la FFTDA retient l'âge atteint au 31/12 de l'année civile qui suit le début de saison.","1D-33"],["Combien y a-t-il de catégories de poids en kyorugi individuel Juniors masculins ?",["10","4","8","12"],[0],"Règlement d'arbitrage combat, art. 5 ; tableau des catégories","Les juniors masculins combattent en 10 catégories, de -45 kg à +78 kg.","1D-34"],["Combien y a-t-il de catégories de poids en kyorugi individuel Seniors féminins ?",["8","4","6","10"],[0],"Règlement d'arbitrage combat, art. 5 ; tableau des catégories","Les seniors féminines combattent en 8 catégories (de -46 kg à +73 kg) ; les catégories olympiques sont au nombre de 4.","1D-35"],["Combien de rounds faut-il gagner pour remporter un match « au meilleur des 3 rounds » ?",["2 rounds","1 round","3 rounds","Cela dépend du score total"],[0],"Règlement d'arbitrage combat, art. 16","Dans ce système, le vainqueur est celui qui remporte 2 rounds ; le score du match est le nombre de rounds gagnés.","1D-36"],["Avec le plastron électronique (PSS), qu'est-ce qui permet de valider un coup de pied au plastron ?",["Le contact du pied équipé de capteurs avec la zone de marque","Un niveau d'impact suffisant","Le bruit de l'impact","Le simple frôlement du plastron"],[0,1],"Règlement d'arbitrage combat, art. 12-13","Le PSS valide le point si le capteur du pied touche la zone de marque avec le niveau d'impact requis ; les coups de poing sont validés par les juges.","1D-37"],["Dans quelles situations le coach peut-il demander un recours vidéo en kyorugi ?",["Un coup de pied à la tête non comptabilisé","Une pénalité infligée à son propre combattant","Une chute ou une sortie de l'adversaire non sanctionnée","Contester le résultat de la pesée"],[0,1,2],"Règlement d'arbitrage combat, art. 21","Le recours vidéo vise une erreur d'arbitrage : point non compté, sanction contre l'adversaire (chute, sortie), pénalité infligée à son combattant, erreur de temps…","1D-38"],["Quelle est la conséquence d'un avertissement (Gam-jeom) donné à un compétiteur ?",["L'adversaire marque 1 point","Le compétiteur perd 2 points","Le round est arrêté","Le compétiteur est disqualifié"],[0],"Règlement d'arbitrage combat, art. 12 et 14","Chaque Gam-jeom compte 1 point pour l'adversaire ; 5 Gam-jeom dans un round donnent le round à l'adversaire.","1D-39"],["Comment se répartissent les points de notation en poomsae (note sur 10) ?",["4 points de précision (technique) + 6 points de présentation","5 points de technique + 5 points de présentation","6 points de précision + 4 points de présentation","8 points de technique + 2 points de tenue"],[0],"Règlement poomsae, art. 15","En poomsae reconnu, la note sur 10 donne 4 points à la précision et 6 points à la présentation (performance).","1D-40"],["Quelle tolérance de poids est accordée aux Cadets et Juniors lors de la pesée officielle ?",["100 grammes","500 grammes","5 % du poids","Aucune tolérance"],[0],"Réglementation des compétitions, 2.6","Une tolérance de 100 g compense le port des sous-vêtements pour les cadets et juniors.","1D-41"],["Quelles zones de frappe sont autorisées en kyorugi de Para-Taekwondo ?",["Le plastron, par des coups de pied","La tête","Le plastron, par des coups de poing","Les jambes"],[0],"Règlement WT Para-Taekwondo","En para-taekwondo, les coups à la tête sont interdits et les coups de poing ne marquent pas : seuls les coups de pied au plastron comptent.","1D-42"],["Quelles propositions expliquent le fonctionnement du système PSS en kyorugi ?",["Des capteurs dans les chaussettes détectent le contact avec le plastron ou le casque électroniques","Les coups de poing sont validés manuellement par les juges","Une caméra compte automatiquement tous les coups","L'arbitre central saisit lui-même chaque point"],[0,1],"Règlement d'arbitrage combat, art. 13","Le PSS (Protector and Scoring System) détecte électroniquement les coups de pied valides ; les coups de poing et les bonus des techniques retournées sont validés par les juges.","1D-43"],["De combien de temps maximum dispose le jury vidéo pour rendre sa décision ?",["30 secondes","10 secondes","1 minute","2 minutes"],[0],"Règlement d'arbitrage combat, art. 21","Le jury vidéo doit informer l'arbitre dans les 30 secondes après avoir reçu la demande.","1D-44"],["Qui peut être chargé d'effectuer les contrôles antidopage lors des compétitions de la FFTDA ?",["Des médecins préleveurs agréés et assermentés","L'arbitre central de l'aire","Le coach de l'athlète","Le président du club organisateur"],[0],"FFTDA – Lutte contre le dopage","Les contrôles sont ordonnés par les autorités compétentes ; les prélèvements sont réalisés par des médecins spécialement formés, agréés et assermentés.","1D-45"],["Que représente la situation de « Knock Down » en kyorugi ?",["Une partie du corps autre que la plante des pieds touche le sol à la suite d'un coup valide","Un compétiteur sort de l'aire de combat","Les deux combattants tombent ensemble","Un coach entre sur l'aire"],[0],"Règlement d'arbitrage combat, art. 17","Le KD est déclaré quand, après une attaque autorisée, le combattant touche le sol (hors plante des pieds), est étourdi ou ne peut poursuivre.","1D-46"],["Au « meilleur des 3 rounds », qu'est-ce qui permet de désigner le vainqueur d'un round ?",["Le plus grand nombre de points marqués dans le round","En cas d'égalité, les critères de supériorité","Le tirage au sort","L'âge des combattants"],[0,1],"Règlement d'arbitrage combat, art. 16","Le round va au score le plus élevé ; à égalité, la supériorité départage (techniques retournées, valeur des techniques, impacts PSS, arbitres).","1D-47"],["Quelle est la zone de marquage autorisée à la tête pour les Seniors ?",["La tête entière au-dessus de la ligne du bas du casque","Le visage uniquement","Uniquement le sommet du casque","La tête et le cou"],[0],"Règlement d'arbitrage combat, art. 12","La zone de la tête est la tête entière au-dessus de la ligne inférieure du casque ; seuls les coups de pied y marquent.","1D-48"],["Quelles conséquences l'arbitre central peut-il appliquer face au comportement déplacé et grave d'un coach ou d'un combattant ?",["Infliger un Gam-jeom","Lever un carton jaune pour demander une sanction","Retirer 3 points au combattant","Arrêter toute la compétition"],[0,1],"Règlement d'arbitrage combat, art. 14","Mauvaise conduite = Gam-jeom ; comportement grave = carton jaune et sanction du bureau de supervision ; refus répété d'obéir = défaite.","1D-49"]]},{"t":"Historique du taekwondo","g":"hist","q":[["Combien de Présidents ont été élus à la tête de la FFTDA depuis sa création ?",["4","2","3","6"],[0],"fftda.fr – Historique fédéral","Paul Viscogliosi (1996), Roger Piarulli (2005), Denis Odjo (2016) et Hassane Sadok (2020).","2D-1"],["Quelle est la date de création de la FFTDA ?",["1er septembre 1995","1er septembre 1969","17 juin 1980","1er septembre 2000"],[0],"fftda.fr – Historique fédéral","Le 1er septembre 1995, le CNT se transforme en Fédération Française de Taekwondo et Disciplines Associées.","2D-2"],["Dans quelle ville et en quelle année le taekwondo a-t-il été officiellement aux Jeux Olympiques d'été pour la première fois ?",["Sydney, 2000","Séoul, 1988","Barcelone, 1992","Atlanta, 1996"],[0],"fftda.fr – Historique fédéral","Sport de démonstration à Séoul 1988 et Barcelone 1992, le taekwondo devient discipline officielle à Sydney en 2000.","2D-3"],["Quel Français a remporté un titre de Champion du Monde en 1993 à New York ?",["Mikaël Meloul","Pascal Gentil","Mamedy Doucara","Yassine Belhadj"],[0],"fftda.fr – Historique fédéral","En 1993, Mikaël Meloul devient champion du monde des mi-lourds à New York.","2D-4"],["En quelle année la Fédération Mondiale de Taekwondo (WT) a-t-elle été créée ?",["1973","1955","1972","1980"],[0],"fftda.fr – Historique fédéral","La WTF (aujourd'hui World Taekwondo) est créée en 1973 ; le Kukkiwon date de 1972.","2D-5"],["En quelle année le taekwondo a-t-il été présenté en France pour la première fois (démonstration) ?",["1968","1955","1973","1984"],[0],"fftda.fr – Historique fédéral","En 1968, une équipe coréenne fait une démonstration lors de la Coupe de France de karaté à Fontainebleau ; Maître Lee Kwan Young introduit le taekwondo en 1969.","2D-6"],["Qui a décroché la première médaille olympique française en taekwondo, aux JO de Sydney ?",["Pascal Gentil","Myriam Baverel","Gwladys Epangue","Haby Niaré"],[0],"fftda.fr – Historique fédéral","Pascal Gentil obtient le bronze à Sydney en 2000, puis de nouveau à Athènes en 2004.","2D-7"],["Quel Président fondateur a été élu le 28 mai 1973 lors de la première AG de la World Taekwondo ?",["Le Docteur Un Yong Kim","Le Docteur Chungwon Choue","Maître Lee Kwan Young","Le Général Choi Hong Hi"],[0],"fftda.fr – Historique fédéral","Le Dr Un Yong Kim est le premier président de la WTF (1973). Le Dr Chungwon Choue lui a succédé en 2004.","2D-8"],["Où et quand s'est tenu le 103e congrès du CIO qui a reconnu le taekwondo comme discipline olympique ?",["À Paris, en septembre 1994","À Moscou, en juin 1980","À Lausanne, en 1986","À Séoul, en 1988"],[0],"fftda.fr – Historique fédéral (1994) ; CIO","Lors de sa 103e session à Paris (septembre 1994), le CIO inscrit le taekwondo au programme officiel des JO de Sydney 2000.","2D-9"],["Lors de quels Jeux Olympiques le taekwondo a-t-il participé comme sport de démonstration ou sport officiel ?",["Séoul 1988","Barcelone 1992","Sydney 2000","Atlanta 1996"],[0,1,2],"fftda.fr – Historique fédéral","Démonstration en 1988 (Séoul) et 1992 (Barcelone), puis sport officiel depuis Sydney 2000.","2D-10"],["Quels comités ont précédé la création de la FFTDA ?",["Le Comité d'Organisation du Taekwondo (COT)","Le Comité Fédéral de Taekwondo (CFT)","Le Comité National du Taekwondo (CNT)","Le Comité National Olympique (CNOSF)"],[0,1,2],"fftda.fr – Historique fédéral","Le Comité d'Organisation du Taekwondo (1984) devient Comité Fédéral (1992), puis le Comité National du Taekwondo (1994) devient la FFTDA en 1995.","2D-11"],["Où et quand les premiers Championnats du Monde de taekwondo ont-ils été organisés ?",["À Séoul, en 1973","À Paris, en 1977","À New York, en 1993","À Tokyo, en 1964"],[0],"fftda.fr – Historique fédéral (1973)","Le 1er Championnat du monde se tient en 1973 à Séoul (Kukkiwon), l'année de création de la WTF.","2D-12"],["Qui sont le premier et la première Français(e) médaillés olympiques en taekwondo ?",["Pascal Gentil (2000) et Myriam Baverel (2004)","Mamedy Doucara (2001) et Gwladys Epangue (2008)","Pascal Gentil (2004) et Haby Niaré (2016)","Cyrian Ravet (2024) et Althéa Laurin (2021)"],[0],"fftda.fr – Historique fédéral","Pascal Gentil : bronze à Sydney 2000 ; Myriam Baverel : argent à Athènes 2004.","2D-13"]]}];</script>
+<script>
+{
+const DURATION = 15 * 60 * 1000;
+const KEY = 'fftda-modB-v3';
+const GROUPS = { arb: 'Arbitrage', fftda: 'FFTDA', hist: 'Historique', va: 'Vie associative' };
+const PLAN = { 1: [['fftda', 8], ['va', 7], ['arb', 15]], 2: [['hist', 8], ['va', 7], ['arb', 15]] };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = 'ABCD';
+const same = (a, c) => Array.isArray(a) && a.length === c.length && c.every(x => a.includes(x));
+const isOk = it => same(it.a, BANK[it.b].q[it.q][2]);
+let BANK = [], S = null, tick = null, filter = 'all';
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+const clear = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const show = id => { for (const s of ['home', 'quiz', 'res']) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); };
+const part = b => b.g === 'arb' ? 'arb' : 'th';
+const chip = b => `<span class="chip${b.g === 'arb' ? ' arb' : ''}">${b.g === 'arb' ? 'Arbitrage' : 'Théorie · ' + GROUPS[b.g]}</span>`;
+
+function initHome() {
+  $('themeList').innerHTML = Object.keys(GROUPS).map(g => `<li style="margin-top:8px"><b>${GROUPS[g]}</b>${g === 'arb' || g === 'va' ? ' (1er et 2e Dan)' : g === 'fftda' ? ' (1er Dan)' : ' (2e Dan)'}</li>` + BANK.filter(b => b.g === g).map(b => `<li>${b.q.length} questions d'annales</li>`).join('')).join('');
+  const st = load();
+  $('resumeBox').classList.toggle('hidden', !(st && !st.done && st.end > Date.now()));
+}
+
+function draw(g, n) {
+  const fiches = shuffle(BANK.map((b, bi) => bi).filter(bi => BANK[bi].g === g));
+  const quota = fiches.map((_, k) => Math.floor(n / fiches.length) + (k < n % fiches.length ? 1 : 0));
+  const out = [];
+  fiches.forEach((bi, k) => {
+    shuffle(BANK[bi].q.map((_, qi) => qi)).slice(0, quota[k]).forEach(qi => out.push({ b: bi, q: qi, order: shuffle([0, 1, 2, 3]), a: null }));
+  });
+  return out;
+}
+
+function start(grade) {
+  const p = PLAN[grade];
+  const items = [...shuffle([...draw(p[0][0], p[0][1]), ...draw(p[1][0], p[1][1])]), ...shuffle(draw(p[2][0], p[2][1]))];
+  S = { grade, items, i: 0, end: Date.now() + DURATION, startedAt: Date.now(), done: false, timeout: false };
+  save(); runQuiz();
+}
+
+function runQuiz() {
+  show('quiz'); renderQ();
+  clearInterval(tick); tick = setInterval(updClock, 500); updClock();
+}
+
+function updClock() {
+  const ms = Math.max(0, S.end - Date.now());
+  const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60;
+  $('clock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  $('clock').classList.toggle('warn', ms < 3 * 60000);
+  if (ms <= 0) { S.timeout = true; finish(); }
+}
+
+let pick = [];
+function renderQ() {
+  const it = S.items[S.i], b = BANK[it.b], q = b.q[it.q];
+  pick = [];
+  $('count').textContent = `${S.i + 1} / ${S.items.length}`;
+  $('progFill').style.width = (S.i / S.items.length * 100) + '%';
+  $('qCat').textContent = b.g === 'arb' ? 'Arbitrage' : 'Théorie · ' + GROUPS[b.g]; $('qCat').className = 'chip' + (b.g === 'arb' ? ' arb' : '');
+  $('qTheme').textContent = b.t;
+  $('qText').textContent = q[0];
+  $('opts').innerHTML = it.order.map((o, k) => `<label class="opt"><input type="checkbox" value="${o}"><span class="l">${L[k]}</span><span>${esc(q[1][o])}</span></label>`).join('');
+  $('validBtn').disabled = true;
+  $('validBtn').textContent = S.i === S.items.length - 1 ? 'Valider et terminer' : 'Valider et continuer';
+}
+
+$('opts').addEventListener('change', e => {
+  pick = [...$('opts').querySelectorAll('input:checked')].map(i => +i.value);
+  for (const l of $('opts').children) l.classList.toggle('sel', l.querySelector('input').checked);
+  $('validBtn').disabled = pick.length === 0;
+});
+
+$('validBtn').addEventListener('click', () => {
+  if (!pick.length) return;
+  S.items[S.i].a = pick.slice();
+  if (S.i < S.items.length - 1) { S.i++; save(); renderQ(); window.scrollTo(0, 0); }
+  else finish();
+});
+
+function finish() {
+  clearInterval(tick);
+  S.done = true; S.finishedAt = Math.min(Date.now(), S.end); save();
+  renderRes(); show('res');
+}
+
+function renderRes() {
+  const its = S.items, n = its.length;
+  const ok = its.filter(isOk).length;
+  const pct = Math.round(ok / n * 100);
+  const used = Math.round((S.finishedAt - S.startedAt) / 1000);
+  const sc = c => { const g = its.filter(it => part(BANK[it.b]) === c); return [g.filter(isOk).length, g.length]; };
+  const [aOk, aN] = sc('arb'), [tOk, tN] = sc('th');
+  const pass = aOk >= aN / 2 && tOk >= tN / 2;
+  const C = 2 * Math.PI * 50;
+  $('ring').innerHTML = `<circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/>
+    <circle cx="60" cy="60" r="50" fill="none" stroke="${pass ? 'var(--green)' : 'var(--red)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C * ok / n} ${C}" transform="rotate(-90 60 60)"/>
+    <text x="60" y="66" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)" font-family="Archivo,sans-serif">${pct}%</text>`;
+  $('resTitle').textContent = `${S.grade === 2 ? '2e' : '1er'} Dan : ${ok} / ${n}`;
+  $('resSub').textContent = `Temps utilisé : ${Math.floor(used / 60)} min ${String(used % 60).padStart(2, '0')} s`;
+  $('split').innerHTML = `<span class="chip arb">Arbitrage ${aOk} / ${aN}</span><span class="chip">Théorie ${tOk} / ${tN}</span>`;
+  $('verdict').innerHTML = `<span class="verdict ${pass ? 'ok' : 'ko'}">${pass ? 'Module B validé' : 'Module B non validé'}</span>` + (pass ? '' : `<p style="margin-top:6px;font-size:14px">Il faut au moins 7,5/15 dans chaque partie.</p>`);
+  $('timeoutMsg').classList.toggle('hidden', !S.timeout);
+  renderCorr();
+}
+
+function renderCorr() {
+  $('corr').innerHTML = S.items.map((it, k) => {
+    const b = BANK[it.b], q = b.q[it.q], good = q[2], right = isOk(it), mine = it.a || [];
+    if (filter === 'ok' && !right || filter === 'ko' && right) return '';
+    const rows = it.order.map((o, j) => {
+      const g = good.includes(o), m = mine.includes(o);
+      const cls = g ? 'good' : (m ? 'bad' : 'dim');
+      const tag = g ? (m ? 'Cochée ✓' : 'Bonne réponse non cochée') : (m ? 'Cochée ✗' : '');
+      return `<div class="ro ${cls}"><span class="l">${L[j]}</span><span>${esc(q[1][o])}</span>${tag ? `<small>${tag}</small>` : ''}</div>`;
+    }).join('');
+    const exp = `<b>Explication :</b> ${esc(q[4])}${it.a === null ? ' <i>(question non répondue)</i>' : ''}<br><b>Référence :</b> ${esc(q[3])} · annales CSDGE ${esc(q[5])}`;
+    return `<article class="rq"><div class="head"><span>Q${k + 1}</span>${chip(b)}<span>${esc(b.t)}</span><span class="mark ${right ? 'ok' : 'ko'}">${right ? 'Juste' : (it.a === null ? 'Sans réponse' : 'Faux')}</span></div><h3>${esc(q[0])}</h3><p class="nb">${good.length > 1 ? good.length + ' bonnes réponses' : '1 bonne réponse'}</p>${rows}<div class="exp">${exp}</div></article>`;
+  }).join('') || '<p style="color:var(--mute)">Aucune question dans ce filtre.</p>';
+}
+
+document.querySelector('.tools').addEventListener('click', e => {
+  const f = e.target.dataset && e.target.dataset.f; if (!f) return;
+  filter = f;
+  for (const s of document.querySelectorAll('.seg')) s.classList.toggle('on', s.dataset.f === f);
+  renderCorr();
+});
+for (const btn of document.querySelectorAll('[data-grade]')) btn.addEventListener('click', () => start(+btn.dataset.grade));
+$('againBtn').addEventListener('click', () => { clear(); filter = 'all'; for (const s of document.querySelectorAll('.seg')) s.classList.toggle('on', s.dataset.f === 'all'); initHome(); show('home'); });
+$('resumeBtn').addEventListener('click', () => { S = load(); runQuiz(); });
+
+async function boot() {
+  if (window.BANK_DATA) BANK = window.BANK_DATA;
+  else { const r = await fetch('bank.json'); BANK = await r.json(); }
+  const st = load();
+  if (st && !st.grade) { clear(); initHome(); return; }
+  if (st && st.done) { S = st; renderRes(); show('res'); return; }
+  if (st && !st.done && st.end <= Date.now()) { S = st; S.timeout = true; finish(); return; }
+  initHome();
+}
+boot().catch(() => { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:16px;color:var(--red)">Impossible de charger les questions.</p>'); });
+}
+</script>
+</body>
+</html>
